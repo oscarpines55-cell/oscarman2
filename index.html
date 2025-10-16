@@ -1,0 +1,102 @@
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width">
+        <title>Mi Pagina</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+        <header class="shadow">
+            <div class="container-logo">
+                <img src="assets/yfns.png" alt="logo">
+            </div>
+            <div>
+               <button id="btn-dark-mode">Dark Mode</button> 
+            </div>
+        </header>
+        
+        <section class="main-container">
+            <p>Active Theory Teams</p>
+            <h1>Look out! Here comes the Spider-Man!</h1>
+            <span>Television & File / Nominee</span>
+        </section>
+
+        <div class="search">
+            <input class="shadow" type="text" placeholder="buscar">
+            <button>Buscar</button>
+        </div>
+        <div id="personajes" class="pen-personajes"></div>
+
+        <div>
+            <button id="btn-load-more">
+                Cargar más personajes
+            </button>
+        </div>
+
+        <script>
+            let nextPageUrl = "https://rickandmortyapi.com/api/character";
+
+            function renderLoader(){
+                const contenedor = document.getElementById('personajes')
+                const loader = document.createElement('div')
+                loader.setAttribute(document.createTextNode('Cargando...'))
+                contenedor.appendChild(loader)
+            }
+
+            function hiddenLoader(){
+                const contenedor = document.getElementById('personajes')
+                const loader = document.getElementById('loader')
+                contenedor.removeChild(loader)
+            }
+
+            async function obtener_personajes(url) {
+                try {
+                    const response = await fetch(url);
+                    const data = await response.json();
+                    const personajes = data.results;
+                    nextPageUrl = data.info.next; // Guarda la URL de la próxima página
+                    mostrar_personajes(personajes);
+                } catch (error) {
+                    console.error("Error al obtener personajes:", error);
+                }
+            }
+
+            function mostrar_personajes(personajes) {
+                const contenedor = document.getElementById('personajes');
+                personajes.forEach((personaje) => {
+                    const contenedor_personaje = document.createElement('div');
+                    const imagen = document.createElement('img');
+                    imagen.src = personaje.image;
+                    contenedor_personaje.appendChild(imagen);
+                    contenedor.appendChild(contenedor_personaje);
+                });
+            }
+
+            function loadMore() {
+                if (nextPageUrl) {
+                    obtener_personajes(nextPageUrl);
+                } else {
+                    alert("No hay más personajes que cargar.");
+                }
+            }
+
+            const btn = document.getElementById('btn-load-more');
+            btn.addEventListener('click', loadMore);
+            obtener_personajes(nextPageUrl);
+
+            const darkModeButton = document.getElementById('btn-dark-mode');
+
+            function toggleDarkMode() {
+                document.body.classList.toggle('dark-mode');
+                if(document.body.classList.contains('dark-mode')){
+                    darkModeButton.textContent = 'Light mode';
+                } else {
+                    darkModeButton.textContent = 'Dark mode';
+                }
+            }
+
+            darkModeButton.addEventListener('click', toggleDarkMode);
+        </script>
+    </body>
+</html>
